@@ -1,0 +1,70 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #202827;
+  background-color: #f8f8f1;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #20554b; }
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.75rem;
+  background: white;
+  transform: translateY(-110%);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.site-header {
+  background: white;
+  border-bottom: 1px solid #d9dfd5;
+}
+
+.header-content, .page {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+.header-content, .identity, nav {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.header-content {
+  min-height: 4rem;
+  align-content: center;
+  justify-content: space-between;
+  padding-block: 0.75rem;
+}
+
+.brand { font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+.course { color: #4c5c57; font-size: 0.875rem; }
+nav .router-link-active { font-weight: 700; }
+.page { padding-block: 2rem; }
+h1 { margin: 0 0 1.5rem; font-size: 2rem; }
+
+.book-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-card {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid #d9dfd5;
+  border-radius: 0.6rem;
+}
+
+.book-card h2 { margin: 0; font-size: 1.2rem; }
+.book-card p { margin: 0.5rem 0 0; line-height: 1.6; }
+button { font: inherit; }

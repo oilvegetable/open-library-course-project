@@ -1,0 +1,88 @@
+# Open Library 课程项目
+
+IEMS5731AB Software Design and Development 小组作业。以 Open Library 的书目检索与阅读清单为参考，使用 Vue、Express 和 MySQL 开发课堂演示应用。功能范围、数据规则与验收场景见[需求文档](docs/requirements.md)。
+
+当前骨架已接通 **Vue 首页 → Express API → MySQL**。首页读取本地示例书目，搜索结果、作品详情、作者详情和阅读清单已预留路由。
+
+## 环境与依赖
+
+- Node.js 22.18+（22.x）或 24.12+，以及随附的 npm
+- MySQL 8.x，建议使用 8.4 LTS，并安装 `mysql` 命令行客户端
+- Git
+
+```bash
+git clone https://github.com/oilvegetable/open-library-course-project.git
+cd open-library-course-project
+npm ci
+cp backend/.env.example backend/.env
+```
+
+根目录使用 npm workspaces，统一安装前后端依赖并维护一份锁文件。
+
+## 初始化 MySQL
+
+启动 MySQL，以数据库管理员身份进入客户端。使用已有的本地 MySQL 管理员账号时，相应替换下面的 `root`。
+
+```bash
+mysql --user=root --password
+```
+
+将 `CHANGE_ME` 替换为本地开发密码，再执行以下 SQL。
+
+```sql
+CREATE DATABASE IF NOT EXISTS course_library CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'course_library'@'127.0.0.1' IDENTIFIED BY 'CHANGE_ME';
+GRANT SELECT, INSERT, UPDATE, DELETE ON course_library.* TO 'course_library'@'127.0.0.1';
+EXIT;
+```
+
+在仓库根目录导入表结构与书目。脚本可重复执行，保留已有记录。
+
+```bash
+mysql --user=root --password course_library < backend/sql/001_schema.sql
+mysql --user=root --password course_library < backend/sql/002_demo_data.sql
+```
+
+在 `backend/.env` 中填写 `DB_PASSWORD`，并按本机配置调整 `DB_HOST`、`DB_PORT`、`DB_NAME` 或 `DB_USER`。本地配置由 Git 忽略，环境变量示例随仓库维护。
+
+## 本地开发
+
+在仓库根目录打开两个终端，各运行一条命令。
+
+```bash
+npm run dev:backend
+npm run dev:frontend
+```
+
+打开 Vite 输出的网址，默认是 `http://localhost:5173`。Express 默认运行在 `http://127.0.0.1:3000`，Vite 将 `/api` 请求转发给 Express。如果改了后端端口，用对应的地址启动前端，例如 `API_PROXY_TARGET=http://127.0.0.1:3001 npm run dev:frontend`。
+
+## 构建与演示
+
+```bash
+npm run build
+npm start
+```
+
+打开 `http://127.0.0.1:3000`。Express 从同一个地址提供 Vue 页面和 API，刷新前端路由可直接进入对应页面。
+
+```bash
+curl -i http://127.0.0.1:3000/api/health
+curl -i http://127.0.0.1:3000/api/works
+```
+
+`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目，初始化后应能看到三条虚构书目。
+
+## 目录与协作
+
+| 位置 | 内容 |
+| --- | --- |
+| `frontend/src/` | Vue 页面、路由、样式与 API 请求 |
+| `backend/src/` | Express 服务、API 路由与 MySQL 连接池 |
+| `backend/sql/` | 表结构和演示数据 |
+| `docs/requirements.md` | 页面需求、数据库规则和验收场景 |
+
+组员可从 `main` 创建功能分支，通过 Pull Request 合并。涉及数据结构时，把 SQL 变更与使用该结构的功能一并提交。
+
+课程提交时，将源码整理为 `groupX/`，保留 `frontend/` 与 `backend/`，将 `X` 换成组号后打包为 `groupX.zip`。报告和签字回执作为两个独立的 PDF 上传。
+
+参考 [Vue 快速开始](https://vuejs.org/guide/quick-start.html) · [Express 静态文件](https://expressjs.com/en/5x/starter/static-files/) · [MySQL2 连接池](https://sidorares.github.io/node-mysql2/docs/examples/connections/create-pool)
