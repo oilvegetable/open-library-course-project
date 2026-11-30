@@ -1,40 +1,40 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import { fetchJson } from '../api.js'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import AsyncContent from '../components/AsyncContent.vue'
+import BookCard from '../components/BookCard.vue'
+import { useResource } from '../use-resource.js'
 
-const books = ref([])
-const loading = ref(true)
-const error = ref('')
+const router = useRouter()
+const keyword = ref('')
+const { data, error, loading, reload } = useResource('/works')
 
-async function loadBooks() {
-  loading.value = true
-  error.value = ''
-
-  try {
-    const data = await fetchJson('/works')
-    books.value = data.items
-  } catch {
-    error.value = '暂时无法加载目录，请稍后重试。'
-  } finally {
-    loading.value = false
-  }
+function search() {
+  const q = keyword.value.trim()
+  router.push({ name: 'search', query: q ? { q } : {} })
 }
-
-onMounted(loadBooks)
 </script>
 
 <template>
-  <h1>图书目录</h1>
-  <p v-if="loading" role="status">正在读取书目…</p>
-  <div v-else-if="error">
-    <p role="alert">{{ error }}</p>
-    <button type="button" @click="loadBooks">重试</button>
-  </div>
-  <p v-else-if="books.length === 0">目录暂无书目。</p>
-  <ul v-else class="book-list">
-    <li v-for="book in books" :key="book.id" class="book-card">
-      <h2>{{ book.title }}</h2>
-      <p v-if="book.description">{{ book.description }}</p>
-    </li>
-  </ul>
+  <section class="search-hero" aria-labelledby="catalog-title">
+    <h1 id="catalog-title">查找图书</h1>
+    <form class="hero-form" role="search" @submit.prevent="search">
+      <label class="sr-only" for="catalog-search">书名、作者或 ISBN</label>
+      <input id="catalog-search" v-model="keyword" type="search" maxlength="200" placeholder="书名、作者或 ISBN">
+      <button class="button button-accent" type="submit">搜索</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="featured-title">
+    <div class="section-heading">
+      <h2 id="featured-title">推荐书目</h2>
+      <RouterLink :to="{ name: 'search' }">浏览全部图书</RouterLink>
+    </div>
+    <AsyncContent :loading="loading" :error="error" @retry="reload">
+      <p v-if="!data.items.length" class="notice">目录暂无书目。</p>
+      <ul v-else class="book-grid">
+        <BookCard v-for="book in data.items" :key="book.id" :book="book" />
+      </ul>
+    </AsyncContent>
+  </section>
 </template>
