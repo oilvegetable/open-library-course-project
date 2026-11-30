@@ -2,7 +2,9 @@
 
 IEMS5731AB Software Design and Development 小组作业。以 Open Library 的书目检索与阅读清单为参考，使用 Vue、Express 和 MySQL 开发课堂演示应用。功能范围、数据规则与验收场景见[需求文档](docs/requirements.md)。
 
-当前骨架已接通 **Vue 首页 → Express API → MySQL**。首页读取本地示例书目，搜索结果、作品详情、作者详情和阅读清单已预留路由。
+前后端联调使用 [API 契约和本地示例](docs/api.md)。
+
+Vue 首页通过 Express API 读取 MySQL 示例书目。后端提供搜索、作品详情、作者详情与阅读清单接口。对应的四个前端页面已预留路由，接入时可使用 API 文档中的联调样例。
 
 ## 环境与依赖
 
@@ -70,7 +72,32 @@ curl -i http://127.0.0.1:3000/api/health
 curl -i http://127.0.0.1:3000/api/works
 ```
 
-`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目，初始化后应能看到三条虚构书目。
+`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目。初始化脚本共提供十二部虚构作品，用于详情、搜索和分页演示。
+
+## 后端集成测试
+
+使用上面的初始化步骤另建一个测试数据库（例如 `course_library_test`），把读写权限授予 `backend/.env` 中的数据库账号，并导入两份 SQL。测试使用预置读者的阅读记录进行新增、更新与删除。
+
+```bash
+TEST_DB_NAME=course_library_test npm run test:backend
+```
+
+## Postman 接口与边界测试
+
+将 [Open Library Postman Collection](postman/open-library.postman_collection.json) 导入 Postman，打开 Collection Runner，按默认顺序运行。新增或修改接口时，在同一 PR 更新 [API 契约](docs/api.md) 和 Collection，并核对对应的正常、边界和错误响应。
+
+测试会新增和移除演示读者的作品 `1`。先用上面的 MySQL 初始化步骤创建独立的 `course_library_postman` 数据库并导入两份 SQL，再开两个终端分别启动以下实例。
+
+```bash
+HOST=127.0.0.1 PORT=13300 DB_NAME=course_library_postman npm run dev:backend
+HOST=127.0.0.1 PORT=13302 DB_PORT=33317 DB_NAME=course_library_postman npm run dev:backend
+```
+
+第一个实例连接测试库，对应 `baseUrl`。第二个实例连接未监听的 MySQL 端口，对应 `unavailableBaseUrl`，用来验证 HTTP 503。如果本机端口不同，同步调整 Collection 变量。也可以从命令行运行同一套用例。
+
+```bash
+npx --yes newman@6 run postman/open-library.postman_collection.json
+```
 
 ## 目录与协作
 
@@ -80,6 +107,7 @@ curl -i http://127.0.0.1:3000/api/works
 | `backend/src/` | Express 服务、API 路由与 MySQL 连接池 |
 | `backend/sql/` | 表结构和演示数据 |
 | `docs/requirements.md` | 页面需求、数据库规则和验收场景 |
+| `docs/api.md` | API 路径、响应格式与本地联调样例 |
 
 组员可从 `main` 创建功能分支，通过 Pull Request 合并。涉及数据结构时，把 SQL 变更与使用该结构的功能一并提交。
 
