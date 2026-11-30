@@ -2,6 +2,8 @@
 
 IEMS5731AB Software Design and Development 小组作业。以 Open Library 的书目检索与阅读清单为参考，使用 Vue、Express 和 MySQL 开发课堂演示应用。功能范围、数据规则与验收场景见[需求文档](docs/requirements.md)。
 
+前后端联调使用 [API 契约和本地示例](docs/api.md)。
+
 当前骨架已接通 **Vue 首页 → Express API → MySQL**。首页读取本地示例书目，搜索结果、作品详情、作者详情和阅读清单已预留路由。
 
 ## 环境与依赖
@@ -70,7 +72,7 @@ curl -i http://127.0.0.1:3000/api/health
 curl -i http://127.0.0.1:3000/api/works
 ```
 
-`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目，初始化后应能看到三条虚构书目。
+`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目。初始化脚本共提供十二部虚构作品，用于详情、搜索和分页演示。
 
 ## 目录与协作
 
@@ -80,6 +82,7 @@ curl -i http://127.0.0.1:3000/api/works
 | `backend/src/` | Express 服务、API 路由与 MySQL 连接池 |
 | `backend/sql/` | 表结构和演示数据 |
 | `docs/requirements.md` | 页面需求、数据库规则和验收场景 |
+| `docs/api.md` | API 路径、响应格式与本地联调样例 |
 
 组员可从 `main` 创建功能分支，通过 Pull Request 合并。涉及数据结构时，把 SQL 变更与使用该结构的功能一并提交。
 
