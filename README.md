@@ -82,6 +82,23 @@ curl -i http://127.0.0.1:3000/api/works
 TEST_DB_NAME=course_library_test npm run test:backend
 ```
 
+## Postman 接口与边界测试
+
+将 [Open Library Postman Collection](postman/open-library.postman_collection.json) 导入 Postman，打开 Collection Runner，按默认顺序运行。新增或修改接口时，在同一 PR 更新 [API 契约](docs/api.md) 和 Collection，并核对对应的正常、边界和错误响应。
+
+测试会新增和移除演示读者的作品 `1`。先用上面的 MySQL 初始化步骤创建独立的 `course_library_postman` 数据库并导入两份 SQL，再开两个终端分别启动以下实例。
+
+```bash
+HOST=127.0.0.1 PORT=13300 DB_NAME=course_library_postman npm run dev:backend
+HOST=127.0.0.1 PORT=13302 DB_PORT=33317 DB_NAME=course_library_postman npm run dev:backend
+```
+
+第一个实例连接测试库，对应 `baseUrl`。第二个实例连接未监听的 MySQL 端口，对应 `unavailableBaseUrl`，用来验证 HTTP 503。如果本机端口不同，同步调整 Collection 变量。也可以从命令行运行同一套用例。
+
+```bash
+npx --yes newman@6 run postman/open-library.postman_collection.json
+```
+
 ## 目录与协作
 
 | 位置 | 内容 |

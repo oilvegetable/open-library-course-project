@@ -144,5 +144,11 @@ test('invalid input and missing resources return API errors', async () => {
     body: '{',
   })
   assert.equal(malformed.error.code, 'INVALID_INPUT')
+  const unsupportedCharset = await request('/reading-list/1', 415, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json; charset=iso-8859-1' },
+    body: '{"status":"reading"}',
+  })
+  assert.equal(unsupportedCharset.error.code, 'UNSUPPORTED_MEDIA_TYPE')
   assert.equal((await request('/unknown', 404)).error.code, 'NOT_FOUND')
 })

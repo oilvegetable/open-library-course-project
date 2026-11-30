@@ -65,6 +65,7 @@ ISBN 按 10 位或 13 位格式匹配。输入中的空白和连字符会被去�
 | --- | --- |
 | `400` | `INVALID_INPUT`，参数、状态值或 JSON 格式无效。 |
 | `404` | `NOT_FOUND`、`WORK_NOT_FOUND`、`AUTHOR_NOT_FOUND` 或 `READING_ENTRY_NOT_FOUND`。 |
+| `415` | `UNSUPPORTED_MEDIA_TYPE`，JSON 请求使用了不支持的字符集或编码。 |
 | `500` | `INTERNAL_ERROR`，服务端处理失败。 |
 | `503` | `DATABASE_UNAVAILABLE`，数据库暂时不可访问。 |
 
@@ -74,3 +75,5 @@ ISBN 按 10 位或 13 位格式匹配。输入中的空白和连字符会被去�
 - `GET /api/works/search?field=title&q=城市&page=2&pageSize=2` 返回后续一页的结果。去掉 `page` 可回到第一页。
 - `GET /api/authors/1` 和 `GET /api/authors/2` 都应包含作品 `2`《城市散步手册》。
 - 对作品 `1` 依次执行加入、改为 `reading`、再次加入，清单应只有一条对应记录且仍为 `reading`。最后移除即可恢复该作品的清单起始状态。
+
+全部接口的正常和边界用例也收录在 [Postman Collection](../postman/open-library.postman_collection.json)。

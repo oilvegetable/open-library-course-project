@@ -1,0 +1,1709 @@
+{
+  "info": {
+    "name": "IEMS5731 Campus Reading Catalog API",
+    "description": "Open Library 课程项目的后端接口和边界测试。写入场景使用独立的本地测试库及预置读者。建议整组顺序运行。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:13300/api"
+    },
+    {
+      "key": "unavailableBaseUrl",
+      "value": "http://127.0.0.1:13302/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "目录与详情",
+      "description": "使用 001_schema.sql 和 002_demo_data.sql 初始化的独立测试数据库。",
+      "item": [
+        {
+          "name": "H01 健康检查返回数据库可用",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('应用与数据库均正常', () => { pm.expect(responseBody).to.deep.equal({ status: 'ok', database: 'ok' }) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "W01 首页书目应用六条上限与稳定排序",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('十二部示例作品最多返回前六条', () => { pm.expect(responseBody.items.map(item => item.id)).to.deep.equal([1, 2, 3, 4, 5, 6]) });",
+                  "  pm.test('保持首页字段契约', () => { pm.expect(responseBody.items[0]).to.have.all.keys('id', 'title', 'description') });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D01 作品详情含两个版本与作者",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/1",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('作品与作者关联正确', () => { pm.expect(responseBody.work.title).to.equal('潮汐笔记'); pm.expect(responseBody.work.authors.map(author => author.id)).to.deep.equal([1]) });",
+                  "  pm.test('中文与英文分属两个版本', () => { pm.expect(responseBody.work.editions.map(edition => [edition.id, edition.languageCode])).to.deep.equal([[1, 'zh'], [2, 'en']]) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D02 作品 ID 为零",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/0",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D03 作品 ID 超过无符号整数上限",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/4294967296",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D04 作品 ID 格式正确但记录不存在",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/9999",
+            "description": "预期 HTTP 404 · WORK_NOT_FOUND。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 WORK_NOT_FOUND', () => pm.expect(responseBody.error.code).to.equal('WORK_NOT_FOUND'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D05 作品路径编码无效",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/%E0%A4%A",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "A01 第一位合著者包含共同作品",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/authors/1",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('作者一可查到作品二', () => { pm.expect(responseBody.author.id).to.equal(1); pm.expect(responseBody.author.works.map(work => work.id)).to.include(2) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "A02 第二位合著者也包含共同作品",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/authors/2",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('作者二可查到作品二', () => { pm.expect(responseBody.author.id).to.equal(2); pm.expect(responseBody.author.works.map(work => work.id)).to.include(2) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "A03 作者 ID 为负数",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/authors/-1",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "A04 作者 ID 格式正确但记录不存在",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/authors/9999",
+            "description": "预期 HTTP 404 · AUTHOR_NOT_FOUND。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 AUTHOR_NOT_FOUND', () => pm.expect(responseBody.error.code).to.equal('AUTHOR_NOT_FOUND'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "搜索与分页",
+      "description": "覆盖书名、作者和 ISBN，以及页码、语言、输入边界和空结果。",
+      "item": [
+        {
+          "name": "S01 默认分页浏览目录",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('默认第一页十条且总数十二', () => { pm.expect(responseBody.items).to.have.lengthOf(10); pm.expect([responseBody.total, responseBody.page, responseBody.pageSize]).to.deep.equal([12, 1, 10]) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S02 同一作品的多个版本合并为一项",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=title&q=%E6%BD%AE%E6%B1%90",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('两版书只返回一个作品', () => { pm.expect(responseBody.items.map(work => work.id)).to.deep.equal([1]); pm.expect(responseBody.items[0].matchedEditionId).to.equal(null); pm.expect(responseBody.total).to.equal(1) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S03 作者名部分匹配忽略大小写",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=author&q=aLeX",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('匹配 Alex Finch 唯一的作品', () => { pm.expect(responseBody.items.map(work => work.id)).to.deep.equal([3]) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S04 ISBN 去掉空白和连字符后匹配指定版本",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=isbn&q=978-0-00%20000002-6&language=en",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('作品一配对英文版本二', () => { pm.expect(responseBody.items.map(work => [work.id, work.matchedEditionId])).to.deep.equal([[1, 2]]); pm.expect(responseBody.total).to.equal(1) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S05 ISBN 和语言分属不同版本",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?q=9780000000026&language=zh",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('结果和匹配总数均为空', () => { pm.expect(responseBody.items).to.deep.equal([]); pm.expect(responseBody.total).to.equal(0) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S06 翻第二页且匹配总数保持一致",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=title&q=%E5%9F%8E%E5%B8%82&page=2&pageSize=2",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('第二页为作品五和七且匹配总数六', () => { pm.expect(responseBody.items.map(work => work.id)).to.deep.equal([5, 7]); pm.expect([responseBody.total, responseBody.page, responseBody.pageSize]).to.deep.equal([6, 2, 2]) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S07 页码超出最后一页",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?page=100&pageSize=2",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('空页保留匹配总数', () => { pm.expect(responseBody.items).to.deep.equal([]); pm.expect([responseBody.total, responseBody.page]).to.deep.equal([12, 100]) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S08 搜索百分号按字面匹配",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?q=%25",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('结果和匹配总数均为空', () => { pm.expect(responseBody.items).to.deep.equal([]); pm.expect(responseBody.total).to.equal(0) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S09 每页大小取允许上限 50",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?pageSize=50",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('允许上限且返回十二条', () => { pm.expect(responseBody.pageSize).to.equal(50); pm.expect(responseBody.items).to.have.lengthOf(12) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S10 每页大小超过上限 51",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?pageSize=51",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S11 页码为零",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?page=0",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S12 同一搜索词参数重复",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?q=one&q=two",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S13 搜索字段不受支持",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=publisher&q=test",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S14 ISBN 格式无效",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?field=isbn&q=123",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S15 出版语言代码无效",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?language=123",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S16 搜索词恰好 200 字符",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('结果和匹配总数均为空', () => { pm.expect(responseBody.items).to.deep.equal([]); pm.expect(responseBody.total).to.equal(0) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "S17 搜索词超过 200 字符",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "阅读清单和写入边界",
+      "description": "顺序运行。首尾清理独立测试数据库中演示读者的作品 1。",
+      "item": [
+        {
+          "name": "X01 清理作品一以建立初始状态",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P01 更新尚未加入的作品",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 404 · READING_ENTRY_NOT_FOUND。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"reading\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 READING_ENTRY_NOT_FOUND', () => pm.expect(responseBody.error.code).to.equal('READING_ENTRY_NOT_FOUND'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R01 查询未开始阅读的清单",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list?status=reading",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('清单没有作品一', () => { pm.expect(responseBody.items.map(entry => entry.work.id)).not.to.include(1) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "U01 首次加入演示作品",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R02 首次加入默认为想读",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list?status=want_to_read",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('作品只出现一次且为想读', () => { pm.expect(responseBody.items.filter(entry => entry.work.id === 1).map(entry => entry.status)).to.deep.equal(['want_to_read']) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P02 从想读更新为在读",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"reading\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P03 提交与当前相同的阅读状态",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"reading\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "U02 已在读的作品重复加入",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R03 重复加入后仍只有一条在读记录",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('重复加入保留在读状态', () => { const entries = responseBody.items.filter(entry => entry.work.id === 1); pm.expect(entries.map(entry => entry.status)).to.deep.equal(['reading']) });",
+                  "  pm.test('更新时间符合 ISO 8601 UTC', () => { const { updatedAt } = responseBody.items.find(entry => entry.work.id === 1); pm.expect(new Date(updatedAt).toISOString()).to.equal(updatedAt) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R04 想读筛选排除在读作品",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list?status=want_to_read",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('筛选结果全为想读且不含作品一', () => { pm.expect(responseBody.items.every(entry => entry.status === 'want_to_read' && entry.work.id !== 1)).to.equal(true) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R05 筛选状态不合法",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list?status=unknown",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "U03 加入不存在的作品",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/9999",
+            "description": "预期 HTTP 404 · WORK_NOT_FOUND。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 WORK_NOT_FOUND', () => pm.expect(responseBody.error.code).to.equal('WORK_NOT_FOUND'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "U04 加入作品 ID 为零",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/0",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P04 拒绝无效状态值",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 400 · INVALID_INPUT。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"unknown\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P05 拒绝缺少状态字段",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 400 · INVALID_INPUT。",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P06 拒绝不完整的 JSON",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 400 · INVALID_INPUT。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "P07 拒绝不支持的 JSON 字符集",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=iso-8859-1"
+              }
+            ],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 415 · UNSUPPORTED_MEDIA_TYPE。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"reading\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 415', () => pm.response.to.have.status(415));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 UNSUPPORTED_MEDIA_TYPE', () => pm.expect(responseBody.error.code).to.equal('UNSUPPORTED_MEDIA_TYPE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D06 失败写入后详情仍保留在读状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/1",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('无效更新没有污染原状态', () => { pm.expect(responseBody.work.readingStatus).to.equal('reading') });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "X02 移除已有的阅读记录",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "X03 重复移除一条已删除的记录",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/1",
+            "description": "预期 HTTP 204。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "  pm.test('204 响应体为空', () => pm.expect(pm.response.text()).to.equal(''));",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "X04 移除时作品 ID 非数字",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reading-list/invalid",
+            "description": "预期 HTTP 400 · INVALID_INPUT。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 INVALID_INPUT', () => pm.expect(responseBody.error.code).to.equal('INVALID_INPUT'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "D07 移除后作品详情返回空状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/works/1",
+            "description": "预期 HTTP 200。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('数据库中的清单状态已移除', () => { pm.expect(responseBody.work.readingStatus).to.equal(null) });",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "数据库不可用",
+      "description": "使用无法连接 MySQL 的第二个本地 Express 实例。",
+      "item": [
+        {
+          "name": "O01 数据库不可用 GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/health",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O02 数据库不可用 GET /works",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/works",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O03 数据库不可用 GET /works/search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/works/search?q=demo",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O04 数据库不可用 GET /works/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/works/1",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O05 数据库不可用 GET /authors/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/authors/1",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O06 数据库不可用 GET /reading-list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/reading-list",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O07 数据库不可用 PUT /reading-list/:workId",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/reading-list/1",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O08 数据库不可用 PATCH /reading-list/:workId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{unavailableBaseUrl}}/reading-list/1",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"reading\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "O09 数据库不可用 DELETE /reading-list/:workId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{unavailableBaseUrl}}/reading-list/1",
+            "description": "预期 HTTP 503 · DATABASE_UNAVAILABLE。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('响应为 JSON', () => pm.response.to.be.json);",
+                  "  const responseBody = pm.response.json();",
+                  "  pm.test('错误码 DATABASE_UNAVAILABLE', () => pm.expect(responseBody.error.code).to.equal('DATABASE_UNAVAILABLE'));",
+                  "  pm.test('错误消息可读', () => pm.expect(responseBody.error.message).to.be.a('string').and.not.be.empty);",
+                  "})();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

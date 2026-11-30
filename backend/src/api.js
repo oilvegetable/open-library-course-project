@@ -170,6 +170,11 @@ api.use((error, _request, response, _next) => {
       error: { code: 'INVALID_INPUT', message: '请提供有效的 JSON 请求。' },
     })
   }
+  if (error.type === 'charset.unsupported' || error.type === 'encoding.unsupported') {
+    return response.status(415).json({
+      error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: '此 JSON 请求的字符集或编码不受支持。' },
+    })
+  }
 
   console.error('API request failed:', error.code || error.name)
   if (databaseConnectionErrors.has(error.code)) {
