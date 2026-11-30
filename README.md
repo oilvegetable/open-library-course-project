@@ -4,7 +4,7 @@ IEMS5731AB Software Design and Development 小组作业。以 Open Library 的�
 
 前后端联调使用 [API 契约和本地示例](docs/api.md)。
 
-当前骨架已接通 **Vue 首页 → Express API → MySQL**。首页读取本地示例书目，搜索结果、作品详情、作者详情和阅读清单已预留路由。
+Vue 首页通过 Express API 读取 MySQL 示例书目。后端提供搜索、作品详情、作者详情与阅读清单接口。对应的四个前端页面已预留路由，接入时可使用 API 文档中的联调样例。
 
 ## 环境与依赖
 
@@ -73,6 +73,14 @@ curl -i http://127.0.0.1:3000/api/works
 ```
 
 `/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目。初始化脚本共提供十二部虚构作品，用于详情、搜索和分页演示。
+
+## 后端集成测试
+
+使用上面的初始化步骤另建一个测试数据库（例如 `course_library_test`），把读写权限授予 `backend/.env` 中的数据库账号，并导入两份 SQL。测试使用预置读者的阅读记录进行新增、更新与删除。
+
+```bash
+TEST_DB_NAME=course_library_test npm run test:backend
+```
 
 ## 目录与协作
 
