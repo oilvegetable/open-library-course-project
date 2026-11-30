@@ -1,41 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AuthorView from './views/AuthorView.vue'
 import HomeView from './views/HomeView.vue'
-import PlaceholderView from './views/PlaceholderView.vue'
+import NotFoundView from './views/NotFoundView.vue'
+import ReadingListView from './views/ReadingListView.vue'
+import SearchView from './views/SearchView.vue'
+import WorkView from './views/WorkView.vue'
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
-  {
-    path: '/search',
-    name: 'search',
-    component: PlaceholderView,
-    props: { title: '搜索结果' },
-  },
-  {
-    path: '/works/:id',
-    name: 'work',
-    component: PlaceholderView,
-    props: { title: '作品详情' },
-  },
-  {
-    path: '/authors/:id',
-    name: 'author',
-    component: PlaceholderView,
-    props: { title: '作者详情' },
-  },
-  {
-    path: '/reading-list',
-    name: 'reading-list',
-    component: PlaceholderView,
-    props: { title: '阅读清单' },
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    component: PlaceholderView,
-    props: { title: '找不到页面', message: '请检查链接，或返回首页。' },
-  },
+  { path: '/search', name: 'search', component: SearchView },
+  { path: '/works/:id', name: 'work', component: WorkView },
+  { path: '/authors/:id', name: 'author', component: AuthorView },
+  { path: '/reading-list', name: 'reading-list', component: ReadingListView },
+  { path: '/:pathMatch(.*)*', component: NotFoundView },
 ]
 
 export default createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior: (to, from, savedPosition) => {
+    if (savedPosition) return savedPosition
+    if (to.path !== from.path || (to.name === 'search' && to.fullPath !== from.fullPath)) {
+      return { top: 0 }
+    }
+  },
 })
