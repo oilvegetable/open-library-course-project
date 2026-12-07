@@ -8,8 +8,8 @@ import { readingStatusLabels } from '../labels.js'
 import { useResource } from '../use-resource.js'
 
 const route = useRoute()
-const filters = { '': '全部', ...readingStatusLabels }
-const dateFormat = new Intl.DateTimeFormat('zh-HK', { dateStyle: 'medium', timeStyle: 'short' })
+const filters = { '': 'All', ...readingStatusLabels }
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 const path = computed(() => {
   const query = new URLSearchParams()
   const status = route.query.status
@@ -30,7 +30,7 @@ async function write(entry, method, body) {
 
   try {
     await fetchJson(`/reading-list/${entry.work.id}`, { method, body })
-    feedback.value = method === 'DELETE' ? '已从阅读清单移除。' : '已更新阅读状态。'
+    feedback.value = method === 'DELETE' ? 'Book removed from My Books.' : 'Reading status updated.'
     reload()
   } catch (requestError) {
     actionError.value = requestError.message
@@ -47,8 +47,9 @@ function changeStatus(entry, event) {
 </script>
 
 <template>
-  <h1>阅读清单</h1>
-  <nav class="reading-filters" aria-label="按阅读状态筛选">
+  <p class="section-kicker">Your reading space</p>
+  <h1>My Books</h1>
+  <nav class="reading-filters" aria-label="Filter by reading status">
     <RouterLink
       v-for="(label, status) in filters"
       :key="status"
@@ -68,8 +69,8 @@ function changeStatus(entry, event) {
   <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
   <AsyncContent :loading="loading" :error="error" @retry="reload">
     <div v-if="!data.items.length" class="notice">
-      <p>{{ route.query.status ? '此阅读状态下暂无作品。' : '阅读清单暂无作品。' }}</p>
-      <RouterLink v-if="!route.query.status" :to="{ name: 'search' }">浏览图书</RouterLink>
+      <p>{{ route.query.status ? 'There are no books in this reading category yet.' : 'Your reading list is empty.' }}</p>
+      <RouterLink v-if="!route.query.status" :to="{ name: 'search' }">Browse books</RouterLink>
     </div>
     <ul v-else class="reading-entries">
       <li v-for="entry in data.items" :key="entry.work.id" class="reading-entry">
@@ -77,13 +78,13 @@ function changeStatus(entry, event) {
         <div class="entry-main">
           <RouterLink class="book-title" :to="{ name: 'work', params: { id: entry.work.id } }">{{ entry.work.title }}</RouterLink>
           <p v-if="entry.work.description">{{ entry.work.description }}</p>
-          <time :datetime="entry.updatedAt">更新于 {{ dateFormat.format(new Date(entry.updatedAt)) }}</time>
+          <time :datetime="entry.updatedAt">Updated {{ dateFormat.format(new Date(entry.updatedAt)) }}</time>
         </div>
         <div class="entry-actions">
           <label>
-            <span>阅读状态</span>
+            <span>Reading status</span>
             <select
-              :aria-label="`${entry.work.title} 阅读状态`"
+              :aria-label="`${entry.work.title} reading status`"
               :value="entry.status"
               :disabled="saving"
               @change="changeStatus(entry, $event)"
@@ -94,10 +95,10 @@ function changeStatus(entry, event) {
           <button
             type="button"
             class="button button-secondary remove-button"
-            :aria-label="`移除 ${entry.work.title}`"
+            :aria-label="`Remove ${entry.work.title}`"
             :disabled="saving"
             @click="write(entry, 'DELETE')"
-          >移除</button>
+          >Remove</button>
         </div>
       </li>
     </ul>

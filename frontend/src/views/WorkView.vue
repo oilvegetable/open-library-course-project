@@ -43,13 +43,14 @@ async function addToReadingList() {
 </script>
 
 <template>
-  <p class="back-link"><RouterLink :to="{ name: 'search' }">返回搜索</RouterLink></p>
+  <p class="back-link"><RouterLink :to="{ name: 'search' }">← Back to search</RouterLink></p>
   <AsyncContent :loading="loading" :error="error" @retry="reload">
     <article class="work-layout">
       <BookCover :book="work" />
       <div class="work-info">
+        <p class="section-kicker">Book details</p>
         <h1>{{ work.title }}</h1>
-        <ul v-if="work.authors.length" class="author-links work-authors" aria-label="作者">
+        <ul v-if="work.authors.length" class="author-links work-authors" aria-label="Authors">
           <li v-for="author in work.authors" :key="author.id">
             <RouterLink :to="{ name: 'author', params: { id: author.id } }">{{ author.name }}</RouterLink>
           </li>
@@ -63,19 +64,19 @@ async function addToReadingList() {
             class="button button-primary"
             :disabled="saving"
             @click="addToReadingList"
-          >{{ saving ? '正在加入…' : '加入阅读清单' }}</button>
+          >{{ saving ? 'Adding…' : 'Add to My Books' }}</button>
           <p v-else class="reading-state" role="status">
-            阅读状态 <strong>{{ readingStatusLabels[work.readingStatus] }}</strong>
-            <RouterLink :to="{ name: 'reading-list' }">查看阅读清单</RouterLink>
+            Reading status <strong>{{ readingStatusLabels[work.readingStatus] }}</strong>
+            <RouterLink :to="{ name: 'reading-list' }">View My Books</RouterLink>
           </p>
           <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         </div>
 
         <section class="edition-panel" aria-labelledby="editions-title">
-          <h2 id="editions-title">出版版本</h2>
+          <h2 id="editions-title">Editions</h2>
           <template v-if="edition">
             <label>
-              <span>选择版本</span>
+              <span>Select an edition</span>
               <select :value="edition.id" @change="selectEdition">
                 <option v-for="item in work.editions" :key="item.id" :value="item.id">
                   {{ [item.publisher, item.publicationYear, languageLabels[item.languageCode] ?? item.languageCode].filter(Boolean).join(' · ') }}
@@ -83,13 +84,13 @@ async function addToReadingList() {
               </select>
             </label>
             <dl class="edition-details">
-              <div><dt>ISBN</dt><dd>{{ edition.isbn ?? '暂无资料' }}</dd></div>
-              <div><dt>出版社</dt><dd>{{ edition.publisher ?? '暂无资料' }}</dd></div>
-              <div><dt>出版年份</dt><dd>{{ edition.publicationYear ?? '暂无资料' }}</dd></div>
-              <div><dt>出版语言</dt><dd>{{ languageLabels[edition.languageCode] ?? edition.languageCode }}</dd></div>
+              <div><dt>ISBN</dt><dd>{{ edition.isbn ?? 'Not available' }}</dd></div>
+              <div><dt>Publisher</dt><dd>{{ edition.publisher ?? 'Not available' }}</dd></div>
+              <div><dt>Publication year</dt><dd>{{ edition.publicationYear ?? 'Not available' }}</dd></div>
+              <div><dt>Language</dt><dd>{{ languageLabels[edition.languageCode] ?? edition.languageCode }}</dd></div>
             </dl>
           </template>
-          <p v-else>暂无出版版本。</p>
+          <p v-else>No editions are currently listed.</p>
         </section>
       </div>
     </article>
