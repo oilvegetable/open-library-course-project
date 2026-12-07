@@ -49,7 +49,15 @@ function pageLink(page) {
 
 <template>
   <p class="section-kicker">Explore the catalog</p>
-  <h1>Search</h1>
+  <h1>{{ route.query.advanced === '1' ? 'Advanced Search' : 'Search' }}</h1>
+  <nav class="ol-search-tabs" aria-label="Search types">
+    <RouterLink :class="{ active: !route.query.advanced && (!route.query.field || route.query.field === 'all') }" :to="{ name: 'search', query: { q: filters.q } }">Books</RouterLink>
+    <RouterLink :class="{ active: route.query.field === 'author' }" :to="{ name: 'search', query: { q: filters.q, field: 'author' } }">Authors</RouterLink>
+    <RouterLink :to="{ name: 'search', query: { ...route.query, advanced: '1' } }">Search Inside</RouterLink>
+    <RouterLink to="/browse/subjects">Subjects</RouterLink>
+    <RouterLink to="/reading-list">Lists</RouterLink>
+    <RouterLink :class="{ active: route.query.advanced === '1' }" :to="{ name: 'search', query: { ...route.query, advanced: '1' } }">Advanced Search</RouterLink>
+  </nav>
   <form class="filter-panel" role="search" @submit.prevent="search">
     <label class="search-keyword">
       <span>Search terms</span>
@@ -72,6 +80,7 @@ function pageLink(page) {
     <RouterLink class="reset-link" :to="{ name: 'search' }">Clear filters</RouterLink>
   </form>
 
+  <p v-if="route.query.advanced === '1'" class="ol-explore-footnote">This demo searches the local catalog (title, author, ISBN and language); full book-text indexing is not available.</p>
   <AsyncContent :loading="loading" :error="error" @retry="reload">
     <div class="section-heading search-summary">
       <h2>Search results</h2>
