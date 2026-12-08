@@ -76,17 +76,15 @@ function formatDate(value) {
       <nav class="ol-reading-side-nav">
         <RouterLink :to="{ name: 'search' }">浏览并添加书籍</RouterLink>
       </nav>
-      <div class="ol-reading-side-label">我的清单</div>
-      <p class="ol-reading-side-note">阅读清单使用本地演示数据；暂不支持自定义清单。</p>
     </aside>
 
     <section class="ol-reading-main" aria-labelledby="ol-reading-title">
       <div class="ol-reading-heading">
         <div class="ol-reading-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4.3 2.6-6.5 7-6.5s7 2.2 7 6.5"/></svg></div>
-        <h1 id="ol-reading-title">演示用户 <span class="ol-reading-angle">›</span> <span>书籍</span></h1>
+        <h1 id="ol-reading-title">我的书籍</h1>
         <span class="ol-reading-total">{{ total }} 本已保存</span>
       </div>
-      <div class="ol-reading-tools"><RouterLink :to="{ name: 'search' }">浏览书籍并添加到书架</RouterLink><span class="ol-reading-privacy">本地演示书架</span></div>
+      <div class="ol-reading-tools"><RouterLink :to="{ name: 'search' }">浏览书籍并添加到书架</RouterLink></div>
       <p v-if="feedback" class="reading-feedback" role="status">{{ feedback }}</p>
       <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
 

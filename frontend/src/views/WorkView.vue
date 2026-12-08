@@ -77,9 +77,9 @@ function searchThisBook() {
           <button class="ol-work-borrow" type="button" :disabled="saving" @click="addToReadingList">{{ saving ? '处理中…' : work.readingStatus ? '已加入我的书籍' : '借阅' }} <span>⌄</span></button>
           <RouterLink class="ol-work-secondary-action" to="/reading-list">我的书籍 <span>›</span></RouterLink>
           <RouterLink class="ol-work-secondary-action" to="/reading-list">想读 <span>›</span></RouterLink>
-          <div class="ol-work-rating" aria-label="课程演示目录，暂无评分">
+          <div class="ol-work-rating" aria-label="暂无评分">
             <span aria-hidden="true">★★★★★</span>
-            <small>课程演示目录</small>
+            <small>暂无评分</small>
           </div>
           <div class="ol-work-side-links">
             <a href="#work-reviews">▤<span>评论</span></a>
@@ -92,7 +92,6 @@ function searchThisBook() {
 
         <div class="ol-work-content">
           <section id="work-overview" class="ol-work-overview">
-            <p class="ol-work-kicker">开放图书馆 · 书籍记录</p>
             <h1>{{ work.title }}</h1>
             <p v-if="work.authors?.length" class="ol-work-author-line">
               来自
@@ -148,7 +147,7 @@ function searchThisBook() {
             <p v-else class="ol-edition-empty">目前没有可显示的版本信息。</p>
           </section>
 
-          <section id="work-reviews" class="ol-work-lower-section"><h2>评价</h2><p>课程演示版本暂未提供读者评分。</p></section>
+          <section id="work-reviews" class="ol-work-lower-section"><h2>评价</h2><p>暂无读者评价。</p></section>
           <section id="work-lists" class="ol-work-lower-section"><h2>清单</h2><p><RouterLink to="/reading-list">在我的书籍中查看阅读清单</RouterLink></p></section>
           <section id="work-related" class="ol-work-lower-section"><h2>相关图书</h2><p><RouterLink :to="{ name: 'search', query: { q: work.authors?.[0]?.name || work.title } }">浏览更多相关书籍</RouterLink></p></section>
         </div>
