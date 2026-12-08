@@ -1,6 +1,5 @@
 <template>
-  <p class="section-kicker">Page not found</p>
-  <h1>We couldn't find that page.</h1>
-  <p class="description">The address may be incorrect, or the page may have moved.</p>
-  <RouterLink class="button button-primary" :to="{ name: 'home' }">Return to Open Library</RouterLink>
+  <h1>找不到页面</h1>
+  <p class="description">请检查网址，或从首页重新浏览。</p>
+  <RouterLink class="button button-primary" :to="{ name: 'home' }">返回首页</RouterLink>
 </template>
