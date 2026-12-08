@@ -43,6 +43,7 @@ EXIT;
 ```bash
 mysql --user=root --password course_library < backend/sql/001_schema.sql
 mysql --user=root --password course_library < backend/sql/002_demo_data.sql
+mysql --user=root --password course_library < backend/sql/003_catalog_books.sql
 ```
 
 在 `backend/.env` 中填写 `DB_PASSWORD`，并按本机配置调整 `DB_HOST`、`DB_PORT`、`DB_NAME` 或 `DB_USER`。本地配置由 Git 忽略，环境变量示例随仓库维护。
@@ -74,11 +75,21 @@ curl -i http://127.0.0.1:3000/api/health
 curl -i http://127.0.0.1:3000/api/works
 ```
 
-`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条供首页展示的书目。初始化脚本共提供十二部虚构作品，用于详情、搜索和分页演示。
+`/api/health` 在数据库可访问时返回 HTTP 200，连接失败时返回 HTTP 503。`/api/works` 返回最多六条推荐书目。`002_demo_data.sql` 提供十二部可重复测试的示例作品。`003_catalog_books.sql` 为首页主题书架补充十部经典作品及其本地封面。首页「近 30 天阅读概览」使用静态示例数据。
+
+### 真实书籍封面来源
+
+封面采用 Standard Ebooks 发布的版本封面，图片随前端构建提供。 [Standard Ebooks 公共领域说明](https://standardebooks.org/about/standard-ebooks-and-the-public-domain)
+
+- [《傲慢与偏见》](https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice) · [《爱玛》](https://standardebooks.org/ebooks/jane-austen/emma)
+- [《双城记》](https://standardebooks.org/ebooks/charles-dickens/a-tale-of-two-cities) · [《艰难时世》](https://standardebooks.org/ebooks/charles-dickens/hard-times)
+- [《瓦尔登湖》](https://standardebooks.org/ebooks/henry-david-thoreau/walden) · [《秘密花园》](https://standardebooks.org/ebooks/frances-hodgson-burnett/the-secret-garden)
+- [《时间机器》](https://standardebooks.org/ebooks/h-g-wells/the-time-machine) · [《星际战争》](https://standardebooks.org/ebooks/h-g-wells/the-war-of-the-worlds)
+- [《贝格尔号航海记》](https://standardebooks.org/ebooks/charles-darwin/the-voyage-of-the-beagle) · [《黑人的灵魂》](https://standardebooks.org/ebooks/w-e-b-du-bois/the-souls-of-black-folk)
 
 ## 后端集成测试
 
-使用上面的初始化步骤另建一个测试数据库（例如 `course_library_test`），把读写权限授予 `backend/.env` 中的数据库账号，并导入两份 SQL。测试使用预置读者的阅读记录进行新增、更新与删除。
+使用上面的初始化步骤另建一个测试数据库（例如 `course_library_test`），把读写权限授予 `backend/.env` 中的数据库账号，并导入 `001_schema.sql` 和 `002_demo_data.sql`。测试使用预置读者的阅读记录进行新增、更新与删除。
 
 ```bash
 TEST_DB_NAME=course_library_test npm run test:backend
@@ -88,7 +99,7 @@ TEST_DB_NAME=course_library_test npm run test:backend
 
 将 [Open Library Postman Collection](postman/open-library.postman_collection.json) 导入 Postman，打开 Collection Runner，按默认顺序运行。新增或修改接口时，在同一 PR 更新 [API 契约](docs/api.md) 和 Collection，并核对对应的正常、边界和错误响应。
 
-测试会新增和移除演示读者的作品 `1`。先用上面的 MySQL 初始化步骤创建独立的 `course_library_postman` 数据库并导入两份 SQL，再开两个终端分别启动以下实例。
+测试会新增和移除演示读者的作品 `1`。先创建独立的 `course_library_postman` 数据库并导入 `001_schema.sql` 和 `002_demo_data.sql`，再开两个终端分别启动以下实例。
 
 ```bash
 HOST=127.0.0.1 PORT=13300 DB_NAME=course_library_postman npm run dev:backend
