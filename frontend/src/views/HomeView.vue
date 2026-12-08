@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import AsyncContent from '../components/AsyncContent.vue'
 import BookCover from '../components/BookCover.vue'
+import HomeOverview from '../components/HomeOverview.vue'
 import { booksForTopic, catalogShelfPath, catalogTopics, topicLink } from '../catalog-shelves.js'
 import { useResource } from '../use-resource.js'
 
@@ -112,5 +113,6 @@ onUnmounted(() => window.removeEventListener('resize', updateFeatureArrows))
         </div>
       </AsyncContent>
     </section>
+    <HomeOverview />
   </div>
 </template>

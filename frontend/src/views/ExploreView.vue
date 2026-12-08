@@ -58,7 +58,7 @@ function filterLink(topic) {
     </nav>
     <AsyncContent :loading="loading" :error="error" @retry="reload">
       <div class="section-heading home-section-heading ol-explore-results-head">
-        <h2>{{ selected.key ? selected.title : '馆藏书目' }}</h2>
+        <h2>{{ selected.key ? selected.title : '书架书目' }}</h2>
         <span>共 {{ books.length }} 部作品</span>
       </div>
       <ul v-if="books.length" class="book-grid home-book-grid">
